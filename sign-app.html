@@ -290,6 +290,7 @@ const L = (scroll, text, color = '#ffffff', speed = 5, gap = '1', anim = '$', fo
 const BUILTIN = [   // blank starting layouts in the real data-chain order, seen from outside: panel 1 is top right
   { name:'3-3 blank (3-2-1 / 6-5-4)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 } },
   { name:'I Fix flood (3-3)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'IF', every:2, forever:true } },
+  { name:'Flag + I Fix flood (3-3)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'US', every:2, forever:true, more:['IF'] } },
   { name:'4-2 blank (4-3-2-1 / 6-5)', layout:[[3,0],[2,0],[1,0],[0,0],[2,1],[1,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 } },
 ];
 const ANIM_FAMS = [   // [name, [[key, color name], ...]] - one entry per item, a second drop-down picks the color
@@ -847,6 +848,7 @@ const SCENE_FAMS = [
   ['🔥 Fire', [['Krd', 'Red / orange'], ['Kam', 'Amber (drive safe)'], ['Klp', 'Lime + purple'], ['Kgw', 'Gray, white + blue'], ['Kcb', 'Cyan + dark blue']]],
   ['🔥 Fire sale', [['FS', '']]],
   ['🌊 I Fix flood', [['IF', '']]],
+  ['🇺🇸 Flag – United we stand', [['US', '']]],
   ['💵 Money Flip % OFF', [['MF', '']]],
   ['🎄 Garland', [['GLb', 'Blue + white lights'], ['GLa', 'Drive safe (white + amber)']]],
   ['🐧 Garland + penguin', [['GPb', 'Blue + white lights'], ['GPa', 'Drive safe (white + amber)']]],
@@ -964,7 +966,7 @@ function sceneBox() {
   const x0 = Math.min(...gxs) * PW, y0 = Math.min(...gys) * PH;
   return [x0, y0, (Math.max(...gxs) + 1) * PW - x0, (Math.max(...gys) + 1) * PH - y0];
 }
-const SCENE_LEN = { IF:23600, FL:14000, TK:15500, SN:15500, DRG:10000, DRC:10000, DRA:10000, DRP:10000, DRW:10000, DRY:10000, GLb:12000, GLa:12000, GPb:18000, GPa:18000, GFb:15000, GFa:15000, MF:11000, Glp:10000, Ggw:10000, Gcb:10000, Mbg:10000, Mam:10000, Mlp:10000, Mgw:10000, Mcb:10000, Krd:10000, Kam:10000, Klp:10000, Kgw:10000, Kcb:10000, FS:10500, Jlp:15040, Jgw:15040, Jcb:15040, G:10000, H:10000, J:15040, I:15040, Y:9600, U:9600, S:10000, X:7000, K:7000, N:9000, Q:7500, O:6500, Z:6500, A:8500, D:6500, '$':4500, R:5000, E:7500, F:6500, B:6500, W:11000, '~':4500, '*':4500, '>':4500 };
+const SCENE_LEN = { US:16800, IF:23600, FL:14000, TK:15500, SN:15500, DRG:10000, DRC:10000, DRA:10000, DRP:10000, DRW:10000, DRY:10000, GLb:12000, GLa:12000, GPb:18000, GPa:18000, GFb:15000, GFa:15000, MF:11000, Glp:10000, Ggw:10000, Gcb:10000, Mbg:10000, Mam:10000, Mlp:10000, Mgw:10000, Mcb:10000, Krd:10000, Kam:10000, Klp:10000, Kgw:10000, Kcb:10000, FS:10500, Jlp:15040, Jgw:15040, Jcb:15040, G:10000, H:10000, J:15040, I:15040, Y:9600, U:9600, S:10000, X:7000, K:7000, N:9000, Q:7500, O:6500, Z:6500, A:8500, D:6500, '$':4500, R:5000, E:7500, F:6500, B:6500, W:11000, '~':4500, '*':4500, '>':4500 };
 const sceneLen = k => SCENE_LEN[k] || 4500;
 const hsh = n => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); return (n ^ (n >>> 15)) >>> 0; };
 function shade(hexc, f) {
@@ -1725,6 +1727,64 @@ function drawFireplaceScene(fb, t, safe, x0, y0, w, h, occ, fade) {
     if (ph < 0.85 && G.interior.some(p => p[0] === sx && p[1] === sy)) put(sx, sy, ph < 0.5 ? '#ffd060' : '#ff8a20');
   }
 }
+// ---------- US flag close-up: irregular flapping, growing white roll furls it away to reveal UNITED WE STAND ----------
+const USF_STARS = []; for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let j = 0; j < n; j++) USF_STARS.push([0.063 + j * 0.126 + (r % 2 ? 0.063 : 0), 0.054 * (r + 1)]); }
+const usfCache = {};
+function usfText(w, h) {
+  const key = w + 'x' + h; if (usfCache[key]) return usfCache[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const o = c.getContext('2d', { willReadFrequently:true });
+  const s = h / 16; o.font = `900 ${Math.round(15 * s)}px "Arial Narrow", Impact, Arial, sans-serif`;
+  const tw = o.measureText('UNITED WE STAND').width, k = Math.min(1, (w - 2) / tw);
+  o.save(); o.translate(w / 2, 0); o.scale(k, 1); o.textAlign = 'center'; o.fillStyle = '#fff'; o.fillText('UNITED WE STAND', 0, Math.round(14 * s)); o.restore();
+  const d = o.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+  const ws = w / 2 - tw * k / 2;
+  return usfCache[key] = { m, b1: ws + o.measureText('UNITED ').width * k - 2, b2: ws + o.measureText('UNITED WE ').width * k - 2 };
+}
+function usfStar(dx, dy, R) { const d = Math.hypot(dx, dy); if (d > R) return false; let a = Math.atan2(dx, -dy); a = ((a % 1.2566) + 1.2566) % 1.2566; const q = Math.abs(a - 0.6283) / 0.6283; return d <= R * (0.42 + 0.58 * q * q); }
+function usfCol(fx, fy, FH) {
+  const u = fx / FH, v = fy / FH;
+  if (u < 0.76 && v < 0.5385) { for (const s of USF_STARS) if (Math.abs(u - s[0]) < 0.04 && Math.abs(v - s[1]) < 0.04 && usfStar(u - s[0], v - s[1], 0.0308)) return [245, 245, 250]; return [22, 42, 135]; }
+  return Math.floor(v / 0.0769) % 2 === 0 ? [200, 18, 40] : [238, 236, 232];
+}
+function usfWind(sx, sy, t, damp, W) {
+  const g = 0.75 + 0.25 * Math.sin(t * 0.00041) + 0.18 * Math.sin(t * 0.00113 + 1.3), fly = 0.55 + 0.45 * (sx / W);
+  const a1 = 6.283 * (sx / 27 + sy / 41 - t / 1350) + 0.9 * Math.sin(t * 0.0007 + sx * 0.03), a2 = 6.283 * (sx / 17 - sy / 90 - t / 820) + 2.1, a3 = 6.283 * (sx / 53 + sy / 23 - t / 2100) + 0.6 * Math.sin(t * 0.0011);
+  const hh = Math.sin(a1) + 0.45 * Math.sin(a2) * (0.6 + 0.4 * Math.sin(t * 0.0009)) + 0.35 * Math.sin(a3), sl = Math.cos(a1) + 0.45 * Math.cos(a2) + 0.35 * Math.cos(a3);
+  const A = g * fly * damp; return { dy: 1.9 * A * hh, dx: 0.9 * A * Math.cos(a1 + 0.4), sl: sl * A * g };
+}
+const USF_SEQ = [['unfurl', 1700], ['wave', 9000], ['furl', 2600], ['text', 3500]];
+function drawUSFlag(fb, t, X0, Y0, W, H, occ) {
+  const ease = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, FH = 60 * H / 16;
+  let tt = t, st = USF_SEQ[3]; for (const q of USF_SEQ) { if (tt < q[1]) { st = q; break; } tt -= q[1]; }
+  const p = Math.min(1, tt / st[1]), ph = st[0];
+  let edge = W + 8, textA = 0, rolled = 0;
+  if (ph === 'unfurl') { const e = ease(p); edge = e * (W + 8); rolled = 1 - e; textA = 1 - p; }
+  else if (ph === 'furl') { const e = ease(p); edge = (1 - e) * (W + 8); rolled = e; textA = Math.min(1, p * 1.5); }
+  else if (ph === 'text') { edge = -12; textA = 1; rolled = 1; }
+  const R = 1.2 + 2.6 * rolled, T = usfText(W, H), out = new Array(W * H).fill(null);
+  for (let i = 0; i < W * H; i++) if (T.m[i] && textA > 0) { const x = i % W, g = 0.85 + 0.15 * Math.sin(x * 0.25 - t * 0.004); out[i] = (x < T.b1 ? [210, 25, 35] : x < T.b2 ? [240, 240, 240] : [40, 90, 255]).map(v => v * g * textA); }
+  const y0 = FH * 0.5385 - H * 0.68, x0 = FH * 0.12;
+  if (edge > -R - 2) for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    let a = [0, 0, 0], n = 0;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      const sx = px + (i + 0.5) / 3, sy = py + (j + 0.5) / 3, tilt = 0.12 * (sy - H / 2); if (sx > edge - R + tilt) continue;
+      const dist = (edge - R + tilt) - sx, damp = ph === 'wave' ? 1 : Math.min(1, 0.25 + dist / 26), w = usfWind(sx, sy, t, damp, W);
+      const pull = ph === 'wave' ? 0 : Math.max(0, 1 - dist / 10) * 1.2, c = usfCol(x0 + sx + w.dx + pull, y0 + sy + w.dy, FH);
+      const lit = Math.max(0.25, Math.min(1.35, 0.62 + 0.42 * w.sl + 0.35 * Math.pow(Math.max(0, w.sl - 0.4), 2)));
+      a[0] += c[0] * lit; a[1] += c[1] * lit; a[2] += c[2] * lit; n++;
+    }
+    if (n) { const f = n / 9, ix = py * W + px, bg = out[ix] || [0, 0, 0]; out[ix] = [0, 1, 2].map(q => Math.min(255, a[q] / n) * f + bg[q] * (1 - f)); }
+  }
+  if (ph !== 'wave' && edge > -10) for (let py = 0; py < H; py++) {
+    const tilt = 0.12 * (py + 0.5 - H / 2), ccx = edge + tilt + 0.5 * Math.sin(py * 0.7 + t * 0.012) * (1 - rolled * 0.6);
+    for (let px = Math.floor(ccx - R - 1); px <= Math.ceil(ccx + R + 1); px++) {
+      if (px < 0 || px >= W) continue; const d = (px + 0.5 - ccx) / R; if (Math.abs(d) > 1) continue;
+      const shade = (0.35 + 0.65 * Math.cos(Math.asin(d))) * (0.75 + 0.25 * (-d)), spiral = 0.88 + 0.12 * Math.sin(d * 3 + py * 0.4 - t * 0.02 * (ph === 'furl' ? 1 : -1));
+      const s = Math.max(0.2, Math.min(1, shade * spiral)); out[py * W + px] = [255 * s, 251 * s, 244 * s];
+    }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = out[y * W + x]; if (c && c[0] + c[1] + c[2] > 12 && occ(X0 + x, Y0 + y)) fb[(X0 + x) + ',' + (Y0 + y)] = rgbHex(c.map(v => Math.min(248, Math.round(v / 8) * 8))); }
+}
 // ---------- I FIX flood scene: hollow italic I FIX, flood -> FLOODED, swish -> HOMES, swish -> FAST, flood -> phone, wave, loop ----------
 const IFIX_PHONE = '321-222-7644';
 const ifxCache = {};
@@ -1782,6 +1842,7 @@ function sceneDraw(fb, t, type, x0, y0, w, h, occ) {   // draw a scene with a so
   if (ROLL_PAL[type]) { drawRollSmoke(fb, t, type, x0, y0, w, h, occ2, f); return; }
   if (FIRE_PAL[type]) { drawFire(fb, t, type, x0, y0, w, h, occ2, f); return; }
   if (type === 'FS') { drawFireSale(fb, t, type, x0, y0, w, h, occ2, f); return; }
+  if (type === 'US') { drawUSFlag(fb, t, x0, y0, w, h, occ2); return; }
   if (type === 'IF') { drawIFix(fb, t, x0, y0, w, h, occ2); return; }
   if (type === 'MF') { drawMoneyFlip(fb, t, x0, y0, w, h, occ2, f); return; }
   if (type === 'FL') { drawFallSale(fb, t, x0, y0, w, h, occ2, f); return; }
@@ -3002,7 +3063,7 @@ function bigClip() {
   return encodeClip(frames, CLIP_MS);
 }
 // ---------- stacked scenes: the first scene, then any added after it, played back to back as one clip ----------
-const slowStep = k => !!(LAVA_PAL[k] || SMOKE_PAL[k] || ROLL_PAL[k] || FIRE_PAL[k] || k === 'FS' || /^G[LPF]/.test(k) || ['FL', 'TK', 'SN'].includes(k) || /^DR[A-Z]$/.test(k));
+const slowStep = k => !!(LAVA_PAL[k] || SMOKE_PAL[k] || ROLL_PAL[k] || FIRE_PAL[k] || k === 'FS' || /^G[LPF]/.test(k) || ['FL', 'TK', 'SN', 'US'].includes(k) || /^DR[A-Z]$/.test(k));
 function sceneSeq() { return state.scene.type === '-' ? [] : [state.scene.type, ...(state.scene.more || [])]; }
 function seqLen(seq = sceneSeq()) { return seq.reduce((a, k) => a + sceneLen(k), 0) || 1; }
 function seqDraw(fb, t, x0, y0, w, h, occ, seq = sceneSeq()) {
