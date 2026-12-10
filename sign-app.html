@@ -291,6 +291,10 @@ const BUILTIN = [   // blank starting layouts in the real data-chain order, seen
   { name:'3-3 blank (3-2-1 / 6-5-4)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 } },
   { name:'I Fix flood (3-3)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'IF', every:2, forever:true } },
   { name:'Flag + I Fix flood (3-3)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'US', every:2, forever:true, more:['IF'] } },
+  { name:'Top Coat – Garage (A)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}GARAGE FLOORS|{ffa000}EPOXY + FLAKE {:barW} {ffffff}CHIP-PROOF|{18c840}OIL-PROOF {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:flap}' } },
+  { name:'Top Coat – Near me (B)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}EPOXY FLOORS|{ffa000}NEAR ME? {:barW} {18c840}YOU FOUND US {:dissolve} 321-222-7644 {:scramble}' } },
+  { name:'Top Coat – Outdoor (C)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}POOL DECKS|{ffa000}PATIOS LANAIS {:barW} {ffffff}BUILT TOUGH|{18c840}EASY CLEAN {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:doorsA}' } },
+  { name:'Top Coat – Full loop (A-B-A-C)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}GARAGE FLOORS|{ffa000}EPOXY + FLAKE {:barW} {ffffff}CHIP-PROOF|{18c840}OIL-PROOF {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:scramble} {ffffff}EPOXY FLOORS|{ffa000}NEAR ME? {:barW} {18c840}YOU FOUND US {:dissolve} 321-222-7644 {:flap} {ffffff}GARAGE FLOORS|{ffa000}EPOXY + FLAKE {:barW} {ffffff}CHIP-PROOF|{18c840}OIL-PROOF {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:doorsA} {ffffff}POOL DECKS|{ffa000}PATIOS LANAIS {:barW} {ffffff}BUILT TOUGH|{18c840}EASY CLEAN {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:flap}' } },
   { name:'4-2 blank (4-3-2-1 / 6-5)', layout:[[3,0],[2,0],[1,0],[0,0],[2,1],[1,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 } },
 ];
 const ANIM_FAMS = [   // [name, [[key, color name], ...]] - one entry per item, a second drop-down picks the color
@@ -849,6 +853,7 @@ const SCENE_FAMS = [
   ['🔥 Fire sale', [['FS', '']]],
   ['🌊 I Fix flood', [['IF', '']]],
   ['🇺🇸 Flag – United we stand', [['US', '']]],
+  ['✨ Flake drop – Epoxy floors', [['FD', 'Full color (parked)'], ['FDa', 'White + amber (drive safe)']]],
   ['💵 Money Flip % OFF', [['MF', '']]],
   ['🎄 Garland', [['GLb', 'Blue + white lights'], ['GLa', 'Drive safe (white + amber)']]],
   ['🐧 Garland + penguin', [['GPb', 'Blue + white lights'], ['GPa', 'Drive safe (white + amber)']]],
@@ -966,7 +971,7 @@ function sceneBox() {
   const x0 = Math.min(...gxs) * PW, y0 = Math.min(...gys) * PH;
   return [x0, y0, (Math.max(...gxs) + 1) * PW - x0, (Math.max(...gys) + 1) * PH - y0];
 }
-const SCENE_LEN = { US:16800, IF:23600, FL:14000, TK:15500, SN:15500, DRG:10000, DRC:10000, DRA:10000, DRP:10000, DRW:10000, DRY:10000, GLb:12000, GLa:12000, GPb:18000, GPa:18000, GFb:15000, GFa:15000, MF:11000, Glp:10000, Ggw:10000, Gcb:10000, Mbg:10000, Mam:10000, Mlp:10000, Mgw:10000, Mcb:10000, Krd:10000, Kam:10000, Klp:10000, Kgw:10000, Kcb:10000, FS:10500, Jlp:15040, Jgw:15040, Jcb:15040, G:10000, H:10000, J:15040, I:15040, Y:9600, U:9600, S:10000, X:7000, K:7000, N:9000, Q:7500, O:6500, Z:6500, A:8500, D:6500, '$':4500, R:5000, E:7500, F:6500, B:6500, W:11000, '~':4500, '*':4500, '>':4500 };
+const SCENE_LEN = { FD:8900, FDa:8900, US:16800, IF:23600, FL:14000, TK:15500, SN:15500, DRG:10000, DRC:10000, DRA:10000, DRP:10000, DRW:10000, DRY:10000, GLb:12000, GLa:12000, GPb:18000, GPa:18000, GFb:15000, GFa:15000, MF:11000, Glp:10000, Ggw:10000, Gcb:10000, Mbg:10000, Mam:10000, Mlp:10000, Mgw:10000, Mcb:10000, Krd:10000, Kam:10000, Klp:10000, Kgw:10000, Kcb:10000, FS:10500, Jlp:15040, Jgw:15040, Jcb:15040, G:10000, H:10000, J:15040, I:15040, Y:9600, U:9600, S:10000, X:7000, K:7000, N:9000, Q:7500, O:6500, Z:6500, A:8500, D:6500, '$':4500, R:5000, E:7500, F:6500, B:6500, W:11000, '~':4500, '*':4500, '>':4500 };
 const sceneLen = k => SCENE_LEN[k] || 4500;
 const hsh = n => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); return (n ^ (n >>> 15)) >>> 0; };
 function shade(hexc, f) {
@@ -1727,6 +1732,35 @@ function drawFireplaceScene(fb, t, safe, x0, y0, w, h, occ, fade) {
     if (ph < 0.85 && G.interior.some(p => p[0] === sx && p[1] === sy)) put(sx, sy, ph < 0.5 ? '#ffd060' : '#ff8a20');
   }
 }
+// ---------- Flake drop: gray floor pours in, flakes broadcast onto it, gloss bar sweeps, EPOXY FLOORS resolves ----------
+const fdCache = {};
+function fdSetup(w, h) {
+  const key = w + 'x' + h; if (fdCache[key]) return fdCache[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const o = c.getContext('2d', { willReadFrequently:true }), s = h / 16;
+  o.font = `italic 900 ${Math.round(15 * s)}px "Arial Black", Arial, sans-serif`; const tw = o.measureText('EPOXY FLOORS').width, k = Math.min(1, (w - 4) / tw);
+  o.save(); o.translate(w / 2 - 1, 0); o.scale(k, 1); o.textAlign = 'center'; o.fillStyle = '#fff'; o.fillText('EPOXY FLOORS', 0, Math.round(13 * s)); o.restore();
+  const d = o.getImageData(0, 0, w, h).data, tm = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) tm[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+  const sh = new Uint8Array(w * h); for (let y = 1; y < h; y++) for (let x = 1; x < w; x++) if (tm[(y - 1) * w + x - 1] && !tm[y * w + x]) sh[y * w + x] = 1;
+  let sd = 11; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280, fl = [];
+  for (let i = 0; i < Math.round(520 * w * h / 1536); i++) fl.push({ x: Math.floor(rnd() * w), y: Math.floor(rnd() * h), t: 1400 + rnd() * 2900, drift: (rnd() - 0.5) * 6, c: rnd() });
+  return fdCache[key] = { tm, sh, fl };
+}
+const FD_PARK = [[235, 235, 230], [150, 150, 150], [28, 28, 30], [190, 160, 115]], FD_SAFE = [[235, 235, 230], [230, 150, 30]];
+function drawFlakeDrop(fb, t, X0, Y0, W, H, occ, safe) {
+  const S = fdSetup(W, H), out = new Array(W * H).fill(null), ease = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const lvl = H - ease(Math.min(1, t / 1400)) * (H + 2);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (y < lvl + 0.8 * Math.sin(x * 0.25 + t * 0.008)) continue; const g = 62 + 6 * Math.sin(x * 0.13 + y * 0.4); out[y * W + x] = [g, g + 2, g + 6]; }
+  const pal = safe ? FD_SAFE : FD_PARK;
+  for (const f of S.fl) { if (t < f.t) continue; const fall = Math.min(1, (t - f.t) / 420), y = Math.round(f.y - (1 - fall) * (f.y + 2)), x = Math.round(f.x + (1 - fall) * f.drift); if (x < 0 || x >= W || y < 0 || y >= H) continue; out[y * W + x] = pal[Math.floor(f.c * pal.length)].map(v => v * (fall < 1 ? 0.7 : 1)); }
+  const ts = 4500;
+  if (!safe && t > ts - 200 && t < ts + 2200) { const bx = -12 + (t - ts + 200) / 1800 * (W + 24); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = x - (bx + (H - y) * 0.6), s = Math.exp(-d * d / 6) * 0.9 + Math.exp(-d * d / 40) * 0.25; if (s > 0.02 && out[y * W + x]) out[y * W + x] = out[y * W + x].map(v => Math.min(255, v + s * 200)); } }
+  if (t > ts + 1600) {
+    const q = Math.min(1, (t - ts - 1600) / 700), side = safe ? [200, 110, 10] : [110, 115, 125];
+    for (let i = 0; i < W * H; i++) { if (out[i]) out[i] = out[i].map(v => v * (1 - 0.55 * q)); const x = i % W, rev = Math.max(0, Math.min(1, (q * 1.4 * W - x) / 10)); if (!rev) continue;
+      if (S.sh[i]) out[i] = side.map(v => v * rev); if (S.tm[i]) { const g = 0.88 + 0.12 * Math.sin(x * 0.3 - t * 0.006); out[i] = [255 * g * rev, 255 * g * rev, 255 * g * rev]; } }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = out[y * W + x]; if (c && c[0] + c[1] + c[2] > 12 && occ(X0 + x, Y0 + y)) fb[(X0 + x) + ',' + (Y0 + y)] = rgbHex(c.map(v => Math.min(248, Math.round(v / 8) * 8))); }
+}
 // ---------- US flag close-up: irregular flapping, growing white roll furls it away to reveal UNITED WE STAND ----------
 const USF_STARS = []; for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let j = 0; j < n; j++) USF_STARS.push([0.063 + j * 0.126 + (r % 2 ? 0.063 : 0), 0.054 * (r + 1)]); }
 const usfCache = {};
@@ -1842,6 +1876,7 @@ function sceneDraw(fb, t, type, x0, y0, w, h, occ) {   // draw a scene with a so
   if (ROLL_PAL[type]) { drawRollSmoke(fb, t, type, x0, y0, w, h, occ2, f); return; }
   if (FIRE_PAL[type]) { drawFire(fb, t, type, x0, y0, w, h, occ2, f); return; }
   if (type === 'FS') { drawFireSale(fb, t, type, x0, y0, w, h, occ2, f); return; }
+  if (type === 'FD' || type === 'FDa') { drawFlakeDrop(fb, t, x0, y0, w, h, occ2, type === 'FDa'); return; }
   if (type === 'US') { drawUSFlag(fb, t, x0, y0, w, h, occ2); return; }
   if (type === 'IF') { drawIFix(fb, t, x0, y0, w, h, occ2); return; }
   if (type === 'MF') { drawMoneyFlip(fb, t, x0, y0, w, h, occ2, f); return; }
