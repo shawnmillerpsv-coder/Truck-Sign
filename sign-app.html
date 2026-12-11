@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TruckSign Control</title>
+<title>TruckSign Control v10.5</title>
 <style>
   :root {
     --blue:#1e8fff; --blue2:#0a5fd1; --glow:rgba(30,143,255,.55);
@@ -130,7 +130,7 @@
 </style>
 </head>
 <body>
-<header class="hdr"><h1>TruckSign</h1><canvas id="appword" aria-label="Application"></canvas></header>
+<header class="hdr"><h1>TruckSign <span style="font-size:12px;opacity:.6;font-weight:400">v10.5</span></h1><canvas id="appword" aria-label="Application"></canvas></header>
 
 <div class="card">
   <button id="connect">Connect to sign</button>
@@ -347,7 +347,10 @@ let state = fixState(structuredClone(BUILTIN[0]));
 const $ = id => document.getElementById(id);
 const log = t => { const el = $('log'); el.textContent = (el.textContent + (el.textContent ? '\n' : '') + t).slice(-3000); el.scrollTop = el.scrollHeight; };
 let rxBuf = '';
-const onReply = chunk => { rxBuf += chunk; let i; while ((i = rxBuf.indexOf('\n')) >= 0) { const line = rxBuf.slice(0, i).trim(); rxBuf = rxBuf.slice(i + 1); if (line) log(line); } };
+let signFlash = null, signVer = null;
+const onReply = chunk => { rxBuf += chunk; let i; while ((i = rxBuf.indexOf('\n')) >= 0) { const line = rxBuf.slice(0, i).trim(); rxBuf = rxBuf.slice(i + 1); if (!line) continue; log(line);
+  let m = line.match(/^FLASH:(\d+)\/(\d+)KB/); if (m) signFlash = { used:+m[1], total:+m[2] };
+  m = line.match(/^VER:([\d.]+)/); if (m) signVer = parseFloat(m[1]); } };
 const hex = v => v.replace('#', '').toUpperCase();
 
 // ---------- presets ----------
@@ -3005,7 +3008,7 @@ function renderAll() {
 const SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const RX  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 const TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-let rx = null, dataCh = null, busy = Promise.resolve();
+let rx = null, dataCh = null, busy = Promise.resolve(), signDev = null;
 const DATA = '6e400004-b5a3-f393-e0a9-e50e24dcca9e';
 
 async function connect() {
@@ -3022,6 +3025,9 @@ async function connect() {
     await tx.startNotifications();
     tx.addEventListener('characteristicvaluechanged', e => onReply(new TextDecoder().decode(e.target.value)));
     $('status').textContent = 'Connected'; $('status').className = 'ok';
+    signDev = dev; signVer = null; signFlash = null;
+    send('GET');
+    log('Connected. With sign program v3.5 the sign holds a dim still picture while connected, and plays again when you disconnect.');
   } catch (e) { $('status').textContent = 'Error: ' + e.message; }
 }
 function send(cmd) {
@@ -3126,11 +3132,12 @@ async function sendFile(name, u, done, total) {
   const enc = new TextEncoder().encode(name), begin = new Uint8Array(enc.length + 6);
   begin[0] = 66; begin.set(enc, 1); new DataView(begin.buffer).setUint32(enc.length + 2, u.length, true);
   await dataCh.writeValueWithResponse(begin);
-  const CH = 240;
+  const CH = 240, fast = signVer >= 3.5 && dataCh.writeValueWithoutResponse;   // v3.5 buffers packets, so stream 12 then check in
+  let n = 0;
   for (let i = 0; i < u.length; i += CH) {
     const part = u.subarray(i, i + CH), pkt = new Uint8Array(part.length + 1);
     pkt[0] = 68; pkt.set(part, 1);
-    await dataCh.writeValueWithResponse(pkt);
+    if (fast && ++n % 12) await dataCh.writeValueWithoutResponse(pkt); else await dataCh.writeValueWithResponse(pkt);
     $('progbar').style.width = Math.round((done + i + part.length) / total * 100) + '%';
   }
   await dataCh.writeValueWithResponse(new Uint8Array([69]));
@@ -3158,11 +3165,18 @@ $('send').onclick = async () => {
     const scOn = state.scene.type !== '-';
     if (scOn) {
       const sc = sceneClip();
-      if (sc.length > 1100 * 1024) { alert('That stack of scenes is ' + Math.round(sc.length / 1024) + ' KB, more than the sign can store (about 1100 KB). Remove a scene and try again.'); throw new Error('scene stack too big'); }
       files.push(['scn', sc]);
     }
     cmds.push(`SCENE:${scOn ? 1 : 0},${state.scene.every},${state.scene.forever ? 0 : state.scene.rep}`);
     cmds.push('BRIGHT:' + state.bright);
+    const all = files.reduce((s, f) => s + f[1].length, 0), cap = signFlash ? (signFlash.total - 24) * 1024 : 1100 * 1024;
+    if (all > cap) { alert('This message is ' + Math.round(all / 1024) + ' KB, but the sign can only hold about ' + Math.round(cap / 1024) + ' KB. Remove a scene, shorten the pages, or split it into two presets.'); throw new Error('too big for the sign'); }
+    if (signVer >= 3.5) {   // clear clips this message doesn't use, so their space is free
+      const keep = new Set(files.map(f => f[0]));
+      ['l0', 'l1', 'l2', 'big', 'scn'].forEach(n => { if (!keep.has(n)) { send('DEL:' + n); delete sentHash[n]; } });
+    }
+    cmds.forEach(send);   // settings first too, so a dropped link can't leave new pictures with old settings
+    await busy;
     const total = files.reduce((s, f) => sentHash[f[0]] === hashBytes(f[1]) ? s : s + f[1].length, 0) || 1;
     $('prog').hidden = false; $('progbar').style.width = '0%';
     log(`Sending ${files.length} picture file(s), ${Math.round(total / 1024)} KB…`);
@@ -3173,6 +3187,7 @@ $('send').onclick = async () => {
     send('LAYOUT:' + state.layout.map(p => p.join(',')).join(';'));   // last: a panel-count change restarts the sign
     await busy;
     log('Sent ✓');
+    if (signVer >= 3.5 && signDev && signDev.gatt.connected) { log('Disconnecting so the sign can play. Tap Connect to change something.'); setTimeout(() => signDev.gatt.disconnect(), 800); }
   } catch (e) { log('Send failed: ' + e.message); sentHash = {}; }
   sending = false; $('send').textContent = 'Send to sign';
   setTimeout(() => $('prog').hidden = true, 1500);
