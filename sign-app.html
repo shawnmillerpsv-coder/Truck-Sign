@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TruckSign Control v10.5</title>
+<title>TruckSign Control v10.6</title>
 <style>
   :root {
     --blue:#1e8fff; --blue2:#0a5fd1; --glow:rgba(30,143,255,.55);
@@ -130,7 +130,7 @@
 </style>
 </head>
 <body>
-<header class="hdr"><h1>TruckSign <span style="font-size:12px;opacity:.6;font-weight:400">v10.5</span></h1><canvas id="appword" aria-label="Application"></canvas></header>
+<header class="hdr"><h1>TruckSign <span style="font-size:12px;opacity:.6;font-weight:400">v10.6</span></h1><canvas id="appword" aria-label="Application"></canvas></header>
 
 <div class="card">
   <button id="connect">Connect to sign</button>
@@ -291,10 +291,7 @@ const BUILTIN = [   // blank starting layouts in the real data-chain order, seen
   { name:'3-3 blank (3-2-1 / 6-5-4)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 } },
   { name:'I Fix flood (3-3)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'IF', every:2, forever:true } },
   { name:'Flag + I Fix flood (3-3)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'US', every:2, forever:true, more:['IF'] } },
-  { name:'Top Coat – Garage (A)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}GARAGE FLOORS|{ffa000}EPOXY + FLAKE {:barW} {ffffff}CHIP-PROOF|{18c840}OIL-PROOF {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:flap}' } },
-  { name:'Top Coat – Near me (B)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}EPOXY FLOORS|{ffa000}NEAR ME? {:barW} {18c840}YOU FOUND US {:dissolve} 321-222-7644 {:scramble}' } },
-  { name:'Top Coat – Outdoor (C)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}POOL DECKS|{ffa000}PATIOS LANAIS {:barW} {ffffff}BUILT TOUGH|{18c840}EASY CLEAN {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:doorsA}' } },
-  { name:'Top Coat – Full loop (A-B-A-C)', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 }, big:{ on:true, pages:true, scroll:false, hold:3, color:'#ffffff', font:'classic', size:2, bold:true, italic:false, speed:5, gap:'1', anim:'-', text:'{ffffff}GARAGE FLOORS|{ffa000}EPOXY + FLAKE {:barW} {ffffff}CHIP-PROOF|{18c840}OIL-PROOF {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:scramble} {ffffff}EPOXY FLOORS|{ffa000}NEAR ME? {:barW} {18c840}YOU FOUND US {:dissolve} 321-222-7644 {:flap} {ffffff}GARAGE FLOORS|{ffa000}EPOXY + FLAKE {:barW} {ffffff}CHIP-PROOF|{18c840}OIL-PROOF {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:doorsA} {ffffff}POOL DECKS|{ffa000}PATIOS LANAIS {:barW} {ffffff}BUILT TOUGH|{18c840}EASY CLEAN {:barW} {ffffff}ANTIMICROBIAL|{18c840}FINISH {:split} {ffa000}FREE|{ffffff}ESTIMATES {:inva} CALL NOW {:dissolve} 321-222-7644 {:flap}' } },
+  { name:'Top Coat – Epoxy flake campaign', layout:[[2,0],[1,0],[0,0],[2,1],[1,1],[0,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'EC', every:1, forever:true } },
   { name:'4-2 blank (4-3-2-1 / 6-5)', layout:[[3,0],[2,0],[1,0],[0,0],[2,1],[1,1]], lines:[L(false, ''), L(false, ''), L(false, '')], bright:60, scene:{ type:'-', every:2 } },
 ];
 const ANIM_FAMS = [   // [name, [[key, color name], ...]] - one entry per item, a second drop-down picks the color
@@ -856,6 +853,7 @@ const SCENE_FAMS = [
   ['🔥 Fire sale', [['FS', '']]],
   ['🌊 I Fix flood', [['IF', '']]],
   ['🇺🇸 Flag – United we stand', [['US', '']]],
+  ['🪣 Epoxy flake campaign (Top Coat)', [['EC', '']]],
   ['✨ Flake drop – Epoxy floors', [['FD', 'Full color (parked)'], ['FDa', 'White + amber (drive safe)']]],
   ['💵 Money Flip % OFF', [['MF', '']]],
   ['🎄 Garland', [['GLb', 'Blue + white lights'], ['GLa', 'Drive safe (white + amber)']]],
@@ -974,7 +972,7 @@ function sceneBox() {
   const x0 = Math.min(...gxs) * PW, y0 = Math.min(...gys) * PH;
   return [x0, y0, (Math.max(...gxs) + 1) * PW - x0, (Math.max(...gys) + 1) * PH - y0];
 }
-const SCENE_LEN = { FD:8900, FDa:8900, US:16800, IF:23600, FL:14000, TK:15500, SN:15500, DRG:10000, DRC:10000, DRA:10000, DRP:10000, DRW:10000, DRY:10000, GLb:12000, GLa:12000, GPb:18000, GPa:18000, GFb:15000, GFa:15000, MF:11000, Glp:10000, Ggw:10000, Gcb:10000, Mbg:10000, Mam:10000, Mlp:10000, Mgw:10000, Mcb:10000, Krd:10000, Kam:10000, Klp:10000, Kgw:10000, Kcb:10000, FS:10500, Jlp:15040, Jgw:15040, Jcb:15040, G:10000, H:10000, J:15040, I:15040, Y:9600, U:9600, S:10000, X:7000, K:7000, N:9000, Q:7500, O:6500, Z:6500, A:8500, D:6500, '$':4500, R:5000, E:7500, F:6500, B:6500, W:11000, '~':4500, '*':4500, '>':4500 };
+const SCENE_LEN = { EC:25800, FD:8900, FDa:8900, US:16800, IF:23600, FL:14000, TK:15500, SN:15500, DRG:10000, DRC:10000, DRA:10000, DRP:10000, DRW:10000, DRY:10000, GLb:12000, GLa:12000, GPb:18000, GPa:18000, GFb:15000, GFa:15000, MF:11000, Glp:10000, Ggw:10000, Gcb:10000, Mbg:10000, Mam:10000, Mlp:10000, Mgw:10000, Mcb:10000, Krd:10000, Kam:10000, Klp:10000, Kgw:10000, Kcb:10000, FS:10500, Jlp:15040, Jgw:15040, Jcb:15040, G:10000, H:10000, J:15040, I:15040, Y:9600, U:9600, S:10000, X:7000, K:7000, N:9000, Q:7500, O:6500, Z:6500, A:8500, D:6500, '$':4500, R:5000, E:7500, F:6500, B:6500, W:11000, '~':4500, '*':4500, '>':4500 };
 const sceneLen = k => SCENE_LEN[k] || 4500;
 const hsh = n => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 9); n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); return (n ^ (n >>> 15)) >>> 0; };
 function shade(hexc, f) {
@@ -1735,6 +1733,61 @@ function drawFireplaceScene(fb, t, safe, x0, y0, w, h, occ, fade) {
     if (ph < 0.85 && G.interior.some(p => p[0] === sx && p[1] === sy)) put(sx, sy, ph < 0.5 ? '#ffd060' : '#ff8a20');
   }
 }
+// ---------- Top Coat epoxy flake campaign: bucket tosses flakes into EPOXY FLOORS, pages with slash/dissolve, CALL NOW, bouncing phone ----------
+const ecCache = {};
+function ecSetup(W, H) {
+  const key = W + 'x' + H; if (ecCache[key]) return ecCache[key];
+  const hash = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const G = { A:'.###.#...##...#######...##...##...#', C:'.#####....#....#....#....#.....####', D:'####.#...##...##...##...##...#####.', E:'######....#....####.#....#....#####', F:'######....#....####.#....#....#....', G:'.#####....#....#.####...##...#.###.', I:'#####..#....#....#....#....#..#####', K:'#...##..#.#.#..##...#.#..#..#.#...#', L:'#....#....#....#....#....#....#####', N:'#...###..##.#.##..###...##...##...#', O:'.###.#...##...##...##...##...#.###.', P:'####.#...##...#####.#....#....#....', R:'####.#...##...#####.#.#..#..#.#...#', S:'.#####....#.....###.....#....#####.', T:'#####..#....#....#....#....#....#..', W:'#...##...##...##.#.##.#.###.###...#', X:'#...##...#.#.#...#...#.#.#...##...#', Y:'#...##...#.#.#...#....#....#....#..', '&':'.##..#..#.#.#...#...#.#.##..#..##.#', '+':'..........#....#..#####..#....#.....', ' ':'...................................' };
+  const small = (txt, y0, col, out) => { const n = txt.length, w = n * 7 - 1, x0 = Math.floor((W - w) / 2);
+    for (let i = 0; i < n; i++) { const g = G[txt[i]] || G[' ']; for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r * 5 + c] === '#') for (const dx of [0, 1]) { const x = x0 + i * 7 + c + dx, y = y0 + r; if (x >= 0 && x < W && y < H) out[y * W + x] = col; } } };
+  const two = (a, ca, b, cb) => { const o = new Array(W * H).fill(null); small(a, 0, ca, o); small(b, 8, cb, o); return o; };
+  const s = H / 16;
+  const mask = (txt, font, yb) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const o = c.getContext('2d', { willReadFrequently:true }); o.font = font; const m = o.measureText(txt).width, k = Math.min(1, (W - 2) / m); o.translate(W / 2, 0); o.scale(k, 1); o.textAlign = 'center'; o.fillStyle = '#fff'; o.fillText(txt, 0, yb); const d = o.getImageData(0, 0, W, H).data, b = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) b[i] = d[i * 4 + 3] > 110 ? 1 : 0; return b; };
+  const WH = [245, 245, 240], AM = [255, 150, 0], GR = [30, 210, 70];
+  const cm = mask('CALL NOW', `900 ${Math.round(15 * s)}px "Arial Black", Arial, sans-serif`, Math.round(14 * s));
+  const pm = mask('321-222-7644', `700 ${Math.round(16 * s)}px "Arial Narrow", Arial, sans-serif`, Math.round(14 * s));
+  const tm = mask('EPOXY FLOORS', `italic 900 ${Math.round(15 * s)}px "Arial Black", Arial, sans-serif`, Math.round(14 * s));
+  const FL = [[240, 240, 236], [170, 170, 168], [205, 170, 115], [110, 110, 112], [255, 175, 60]];
+  const targets = []; for (let i = 0; i < W * H; i++) if (tm[i]) targets.push({ x: i % W, y: Math.floor(i / W), c: FL[Math.floor(hash(i) * FL.length)], j: hash(i + 7) });
+  const pcols = []; { let ch = -1, prev = false; for (let x = 0; x < W; x++) { let on = false; for (let y = 0; y < H; y++) if (pm[y * W + x]) on = true; if (on && !prev) ch++; prev = on; pcols.push(on ? ch : -1); } }
+  return ecCache[key] = { hash, WH, AM, pm, pcols, targets,
+    pages: { P2: two('GARAGE FLOORS', WH, 'EPOXY + FLAKE', AM), P3: two('POOL DECKS', WH, '& PATIOS', GR), P4: two('INTERIOR', WH, 'FLOORS', AM),
+             P5: new Array(W * H).fill(null).map((_, i) => cm[i] ? null : AM) } };
+}
+const EC_SEQ = [['scene', 6200], ['slash', 700], ['P2', 2600], ['diss', 800], ['P3', 2600], ['slash', 700], ['P4', 2600], ['diss', 800], ['P5', 1900], ['slash', 700], ['phone', 5600], ['diss', 800]];
+function drawEpoxyCampaign(fb, T, X0, Y0, W, H, occ) {
+  const S = ecSetup(W, H), span = W + 34, BUCK = v => -16 + v * (span / 4400);
+  const scene = t => { const o = new Array(W * H).fill(null), bx = BUCK(t);
+    for (const p of S.targets) { const tl = (p.x - 4 + 16) / (span / 4400) + p.j * 180; if (t < tl) continue; const f = Math.min(1, (t - tl) / 480);
+      const sx = BUCK(tl) + 6, sy = 4, x = sx + (p.x - sx) * f, y = sy + (p.y - sy) * f - Math.sin(f * Math.PI) * (6 + p.j * 4), X = Math.round(x), Y = Math.round(y);
+      if (X >= 0 && X < W && Y >= 0 && Y < H) o[Y * W + X] = f < 1 ? p.c.map(v => v * 0.85) : p.c; }
+    if (t > 4600) { const sw = (t - 4600) / 900 * (W + 30) - 15; for (let i = 0; i < W * H; i++) if (o[i]) { const x = i % W, y = Math.floor(i / W), d = x - (sw + (H - y) * 0.6), k = Math.exp(-d * d / 5) * 0.8; o[i] = o[i].map(v => Math.min(255, v + k * 200)); } }
+    if (t < 4800) { const toss = Math.max(0, Math.sin(t * 0.011)), hop = Math.round(toss * 1.2), sh = toss * 0.35;
+      for (let r = 0; r < 11; r++) { const y = 5 + r - hop, half = r === 0 ? 5.5 : 5 - r * 0.12, off = Math.round((10 - r) * sh);
+        for (let x = Math.round(-half); x <= Math.round(half); x++) { const px = Math.round(bx) + x + off; if (px < 0 || px >= W || y < 0 || y >= H) continue;
+          let c = [255, 112, 0]; if (r === 0 || r === 3) c = [190, 80, 0]; else if (x <= Math.round(-half) + 1) c = [255, 165, 70]; else if (x >= Math.round(half) - 1) c = [170, 62, 0]; o[y * W + px] = c; } }
+      for (let a = 0; a <= 10; a++) { const ang = Math.PI * a / 10, px = Math.round(bx + Math.cos(ang) * 5 + sh * 10), py = Math.round(4 - hop - Math.sin(ang) * 3); if (px >= 0 && px < W && py >= 0) o[py * W + px] = [150, 150, 155]; } }
+    return o; };
+  const phone = t => { const o = new Array(W * H).fill(null);
+    for (let x = 0; x < W; x++) { const c = S.pcols[x]; if (c < 0) continue; let dy = 0; const tl = t - c * 70;
+      if (tl < 0) dy = -20; else if (tl < 700) { const p = tl / 700; dy = -16 * Math.abs(Math.cos(p * Math.PI * 1.5)) * (1 - p) * (1 - p) * 1.4; }
+      if (t > 1500 && t < 3000) dy += -3.5 * (1 - (t - 1500) / 1500) * Math.max(0, Math.sin((x - (t - 1500) * 0.07) * 0.12));
+      dy = Math.round(dy); for (let y = 0; y < H; y++) if (S.pm[y * W + x]) { const Y = y + dy; if (Y >= 0 && Y < H) o[Y * W + x] = S.WH; } }
+    return o; };
+  const get = (n, t) => n === 'scene' ? scene(t) : n === 'phone' ? phone(t) : S.pages[n];
+  const blank = new Array(W * H).fill(null);
+  let t = T, i = 0; for (; i < EC_SEQ.length - 1; i++) { if (t < EC_SEQ[i][1]) break; t -= EC_SEQ[i][1]; }
+  const st = EC_SEQ[i], p = Math.min(1, t / st[1]);
+  let out;
+  if (st[0] === 'slash' || st[0] === 'diss') {
+    const pv = EC_SEQ[i - 1], nx = EC_SEQ[(i + 1) % EC_SEQ.length], A = get(pv[0], pv[1] - 1), B = nx[0] === 'scene' ? blank : get(nx[0], 0);
+    out = new Array(W * H);
+    if (st[0] === 'slash') { const pos = -14 + p * (W + 28); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = y * W + x, d = x + (y - H / 2) * 0.9 - pos; out[k] = d < -2.5 ? B[k] : d > 2.5 ? A[k] : (Math.abs(d) < 1 ? [255, 255, 255] : S.AM); } }
+    else for (let k = 0; k < W * H; k++) out[k] = S.hash(k * 3 + 1) < p ? B[k] : A[k];
+  } else out = get(st[0], t);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = out[y * W + x]; if (c && c[0] + c[1] + c[2] > 12 && occ(X0 + x, Y0 + y)) fb[(X0 + x) + ',' + (Y0 + y)] = rgbHex(c.map(v => Math.min(248, Math.round(v / 8) * 8))); }
+}
 // ---------- Flake drop: gray floor pours in, flakes broadcast onto it, gloss bar sweeps, EPOXY FLOORS resolves ----------
 const fdCache = {};
 function fdSetup(w, h) {
@@ -1879,6 +1932,7 @@ function sceneDraw(fb, t, type, x0, y0, w, h, occ) {   // draw a scene with a so
   if (ROLL_PAL[type]) { drawRollSmoke(fb, t, type, x0, y0, w, h, occ2, f); return; }
   if (FIRE_PAL[type]) { drawFire(fb, t, type, x0, y0, w, h, occ2, f); return; }
   if (type === 'FS') { drawFireSale(fb, t, type, x0, y0, w, h, occ2, f); return; }
+  if (type === 'EC') { drawEpoxyCampaign(fb, t, x0, y0, w, h, occ2); return; }
   if (type === 'FD' || type === 'FDa') { drawFlakeDrop(fb, t, x0, y0, w, h, occ2, type === 'FDa'); return; }
   if (type === 'US') { drawUSFlag(fb, t, x0, y0, w, h, occ2); return; }
   if (type === 'IF') { drawIFix(fb, t, x0, y0, w, h, occ2); return; }
@@ -3124,6 +3178,24 @@ function sceneClip() {
   }
   return encodeClip(frames, step);
 }
+// Big pages + a big scene baked into ONE clip: the pages loop N times, then the scene, then it repeats.
+// The sign only plays a single file, so it never has to hand off between two clips.
+function combinedBigClip() {
+  const b = state.big, W = rowWidth([0, 1]), src = { ...b, kind:'big' }, fr = [];
+  const loops = Math.max(1, state.scene.every), reps = state.scene.forever ? 1 : Math.max(1, Math.min(3, state.scene.rep));
+  const PT = pagesInfo(src).total;
+  for (let l = 0; l < loops; l++) for (let t = 0; t < PT; t += PAGE_STEP) fr.push(colsToFrame(pagesFrame(src, W, 16, t), 16));
+  const seq = sceneSeq(), [x0, y0, w, h] = sceneBox(), L = seqLen(seq);
+  const occupied = new Set(state.layout.map(q => q[0] + ',' + q[1]));
+  const occ = (x, y) => occupied.has(Math.floor(x / PW) + ',' + Math.floor(y / PH));
+  for (let r = 0; r < reps; r++) for (let t = 0; t < L; t += PAGE_STEP) {
+    const fb = {}; seqDraw(fb, t, x0, y0, w, h, occ, seq);
+    const px = [];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) px.push(fb[(x0 + x) + ',' + (y0 + y)] || null);
+    fr.push({ w: W, h: 16, px });
+  }
+  return encodeClip(fr, PAGE_STEP);
+}
 let sentHash = {};
 const hashBytes = u => { let h = 2166136261; for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); return (h >>> 0) + ':' + u.length; };
 async function sendFile(name, u, done, total) {
@@ -3160,13 +3232,12 @@ $('send').onclick = async () => {
       cmds.push(`LINE:${r},${on ? 1 : 0},${ln.pages ? 'P' : ln.scroll ? 'S' : 'T'},${stepMs(ln.speed).toFixed(1)},${hold}`);
     }
     const b = state.big, bigOn = b.on && !!b.text;
-    if (bigOn) files.push(['big', bigClip()]);
+    const [, , sw, sh] = sceneBox(), merge = bigOn && b.pages && state.scene.type !== '-' && sw === rowWidth([0, 1]) && sh === 16;
+    if (bigOn) files.push(['big', merge ? combinedBigClip() : bigClip()]);
     cmds.push(`LINE:3,${bigOn ? 1 : 0},${b.pages ? 'P' : b.scroll ? 'S' : 'T'},${stepMs(b.speed).toFixed(1)},0`);
-    const scOn = state.scene.type !== '-';
-    if (scOn) {
-      const sc = sceneClip();
-      files.push(['scn', sc]);
-    }
+    const scOn = state.scene.type !== '-' && !merge;   // merged: the scene lives inside the big clip
+    if (scOn) files.push(['scn', sceneClip()]);
+    if (merge) log('Pages and scene combined into one clip.');
     cmds.push(`SCENE:${scOn ? 1 : 0},${state.scene.every},${state.scene.forever ? 0 : state.scene.rep}`);
     cmds.push('BRIGHT:' + state.bright);
     const all = files.reduce((s, f) => s + f[1].length, 0), cap = signFlash ? (signFlash.total - 24) * 1024 : 1100 * 1024;
